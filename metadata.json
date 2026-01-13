@@ -1,0 +1,5 @@
+{
+  "name": "FOC Master: Visual Field Oriented Control",
+  "description": "An interactive, graphical simulator for learning Field Oriented Control (FOC) in electric motors. Visualize 3-phase currents, Clarke/Park transforms, and the rotating reference frame in real-time.",
+  "requestFramePermissions": []
+}
