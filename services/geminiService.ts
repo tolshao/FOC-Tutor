@@ -1,3 +1,4 @@
+
 import { GoogleGenAI } from "@google/genai";
 import { SimulationState } from "../types";
 
@@ -14,10 +15,9 @@ Reply in Chinese by default.
 export const getGeminiResponse = async (
   prompt: string, 
   simulationState: SimulationState, 
-  history: {role: string, parts: {text: string}[]}[],
-  customApiKey?: string
+  history: {role: string, parts: {text: string}[]}[]
 ): Promise<string> => {
-  const apiKey = customApiKey || process.env.API_KEY;
+  const apiKey = process.env.API_KEY;
   if (!apiKey) {
     throw new Error("API_KEY_MISSING");
   }
@@ -50,10 +50,6 @@ export const getGeminiResponse = async (
     return response.text || "未能生成有效响应。";
   } catch (error: any) {
     console.error("Gemini API Error:", error);
-    const message = error?.message || "";
-    if (message.includes("API key not valid") || message.includes("invalid")) {
-        throw new Error("API_KEY_INVALID");
-    }
-    return "连接 AI 导师时出错，请检查您的 API Key 配置或网络。";
+    return "连接 AI 导师时出错，请确保环境变量中的 API_KEY 配置正确且有效。";
   }
 };

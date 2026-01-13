@@ -1,26 +1,22 @@
+
 import React, { useEffect, useRef } from 'react';
 import { ThreePhaseCurrents } from '../types';
 
 interface WaveformScopeProps {
   currents: ThreePhaseCurrents;
-  isRunning: boolean;
   id: number;
   iq: number;
 }
 
-export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, isRunning, id, iq }) => {
+export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, id, iq }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dataRef = useRef<{a: number, b: number, c: number}[]>([]);
   const maxPoints = 200;
 
-  // Calculate dynamic scale based on target currents (vector magnitude)
-  // We use the magnitude because the peak phase current corresponds to Is = sqrt(Id^2 + Iq^2)
   const currentMagnitude = Math.sqrt(id * id + iq * iq);
-  // Default to 5A scale if currents are near zero to avoid division issues or flat lines
   const displayMax = currentMagnitude < 0.5 ? 5 : currentMagnitude;
 
   useEffect(() => {
-    // Add new data point
     dataRef.current.push({
       a: currents.Ia,
       b: currents.Ib,
@@ -40,16 +36,11 @@ export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, isRunnin
     const height = canvas.height;
     const centerY = height / 2;
     
-    // Dynamic Scale Calculation
-    // Available half-height is about 75px (allowing for padding)
-    // Scale = pixels per Ampere
     const scaleY = 75 / displayMax; 
-    const paddingLeft = 40; // Space for labels
+    const paddingLeft = 40;
 
-    // Clear
     ctx.clearRect(0, 0, width, height);
 
-    // Draw Y-Axis Grid & Labels
     const yLabels = [displayMax, displayMax / 2, 0, -displayMax / 2, -displayMax];
     ctx.font = '10px monospace';
     ctx.textAlign = 'right';
@@ -57,17 +48,14 @@ export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, isRunnin
     
     yLabels.forEach(val => {
         const y = centerY - (val * scaleY);
-        
-        // Label (Format to 1 decimal place)
-        ctx.fillStyle = '#94a3b8'; // slate-400
+        ctx.fillStyle = '#94a3b8';
         ctx.fillText(`${Math.abs(val) < 0.01 ? 0 : val.toFixed(1)}A`, paddingLeft - 5, y);
 
-        // Grid Line
         ctx.beginPath();
-        ctx.strokeStyle = '#334155'; // slate-700
+        ctx.strokeStyle = '#334155';
         ctx.lineWidth = 1;
         if (Math.abs(val) < 0.001) {
-            ctx.strokeStyle = '#64748b'; // slate-500 for zero line
+            ctx.strokeStyle = '#64748b';
             ctx.lineWidth = 1.5;
         }
         ctx.moveTo(paddingLeft, y);
@@ -75,14 +63,12 @@ export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, isRunnin
         ctx.stroke();
     });
 
-    // Draw Function
     const drawLine = (color: string, getValue: (d: any) => number) => {
       ctx.beginPath();
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       
       dataRef.current.forEach((pt, i) => {
-        // Map i (0 to maxPoints) to x (paddingLeft to width)
         const x = paddingLeft + (i / maxPoints) * (width - paddingLeft);
         const y = centerY - (getValue(pt) * scaleY);
         
@@ -92,9 +78,9 @@ export const WaveformScope: React.FC<WaveformScopeProps> = ({ currents, isRunnin
       ctx.stroke();
     };
 
-    drawLine('#ef4444', (d) => d.a); // Red - A
-    drawLine('#22c55e', (d) => d.b); // Green - B
-    drawLine('#3b82f6', (d) => d.c); // Blue - C
+    drawLine('#ef4444', (d) => d.a);
+    drawLine('#22c55e', (d) => d.b);
+    drawLine('#3b82f6', (d) => d.c);
 
   }, [currents, displayMax]); 
 

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { inversePark, inverseClarke } from './utils/focMath';
 import { SimulationState, ThreePhaseCurrents, ClarkeTransform } from './types';
@@ -142,7 +143,6 @@ const App: React.FC = () => {
         <div className="lg:col-span-6 flex flex-col gap-6">
            <WaveformScope 
               currents={currentsABC} 
-              isRunning={simState.isRunning} 
               id={simState.targetId}
               iq={simState.targetIq}
            />
